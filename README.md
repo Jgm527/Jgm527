@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg" />
-    <img alt="Javier Guisande — developer in Vigo, Spain. An approach radar tracking: Maneva, Impacthon, ATC-79, Atlantic Airlines, Vault." src="assets/hero-dark.svg" width="100%" />
+    <img alt="Javier Guisande — developer in Vigo, Spain. An approach radar tracking: Maneva, Moodle, ATC-79, Atlantic Airlines, Vault." src="assets/hero-dark.svg" width="100%" />
   </picture>
 </div>
 
@@ -79,7 +79,7 @@ I came into software through systems and IT support, and I like understanding ho
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Jgm527/Jgm527/output/ambient-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Jgm527/Jgm527/output/ambient.svg" />
-    <img alt="Animated gallery playing across my GitHub contribution graph" src="https://raw.githubusercontent.com/Jgm527/Jgm527/output/ambient-dark.svg" width="753" />
+    <img alt="Animated gallery playing across my GitHub contribution graph" src="https://raw.githubusercontent.com/Jgm527/Jgm527/output/ambient-dark.svg" width="1280" />
   </picture>
 </div>
 

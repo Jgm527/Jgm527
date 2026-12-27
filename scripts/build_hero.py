@@ -2,13 +2,16 @@
 """
 Javier Guisande — GitHub profile hero ("approach radar").
 
-A hand-built animated SVG radar. Projects are radar contacts: the beam sweeps,
-each contact blips, and the tracked one stays under the target lock.
+Editorial black & white, aligned with jgm-portfolio.vercel.app: warm off-white
+ink on near-black, hairline borders, Anybody display type, Inter body and
+JetBrains Mono labels, with ice-blue micro accents only (eyebrow, sweep beam,
+target lock, readout). Flat surfaces: no blurred glows, no grain, no overlays
+over text. Radar is monochrome white; contact labels stay on clean background.
 
 Adapted from HeyDavid/animated-profile-radar (MIT, https://github.com/HeyDavid/animated-profile-radar).
-Changes: Inter + JetBrains Mono bundled fonts, Airbus-blue palette and Javier's
-profile data. Text is drawn as vector paths, so the banner renders identically
-everywhere with no font dependency. Animations are pure CSS + SMIL.
+Changes: bundle Anybody + Inter + JetBrains Mono, portfolio palette and
+Javier's data. Text is drawn as vector paths. Animations are CSS only and stop
+under prefers-reduced-motion.
 
 Run:  python scripts/build_hero.py   ->  assets/hero-dark.svg + assets/hero-light.svg
 """
@@ -22,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from typeset import text_paths  # noqa: E402
 
 FONTS = ROOT / "assets" / "fonts"
-SANS_B = str(FONTS / "Inter-Bold.ttf")
+DISP = str(FONTS / "Anybody-Bold.ttf")
 SANS_R = str(FONTS / "Inter-Regular.ttf")
 MONO_R = str(FONTS / "JetBrainsMono-Regular.ttf")
 MONO_B = str(FONTS / "JetBrainsMono-Bold.ttf")
@@ -46,347 +49,270 @@ CONFIG = dict(
 # ──────────────────────────────────────────────────────────────
 
 W, H = 1280, 440
+RAD = 18
+F = (1030, 238)                              # scope centre (right side, clear of copy)
+R = 170
 
-# Airbus blue / near-black palette (see identidad-visual-personal in the Brain).
-# Glass theme: black / white / blue only (blue is the sole accent).
+# Portfolio tokens (dark / light).
 TH = {
     "dark": dict(
-        bg0="#050607", bg1="#0b0e14", bg2="#030304", ink="#f5f7fa",
-        mist="#b8bec9", faint="#7d8494", cobalt="#0066cc", glow="#9cc9ff",
-        line="#ffffff", bright="#4da3ff", coral="#f2f7ff", radar="#4da3ff",
-        grain=0.03, outer="#030304", glass1="#1b202b", glass2="#0a0c11",
-        orb="#0066cc", orb2="#2f8fff", orb_op=0.60, orb2_op=0.30,
-        sheen_op=0.10, rim_w=0.60,
+        bg="#0d0d0d", elev="#161616", ink="#f2efe9", mist="#a09b93",
+        faint="#7a756e", accent="#7fd6ff", line="#ffffff", line_op=0.16,
+        disc_op=0.035, sweep_op=0.17,
     ),
     "light": dict(
-        bg0="#f7f8fa", bg1="#ffffff", bg2="#eceef2", ink="#0a0c11",
-        mist="#4b5260", faint="#7d8595", cobalt="#0066cc", glow="#0066cc",
-        line="#12345c", bright="#0066cc", coral="#0b3b75", radar="#3b9dff",
-        grain=0.015, outer="#e3e6ec", glass1="#ffffff", glass2="#eef1f6",
-        orb="#0099ff", orb2="#0066cc", orb_op=0.24, orb2_op=0.12,
-        sheen_op=0.45, rim_w=0.95,
+        bg="#f2efe9", elev="#e9e5dd", ink="#0d0d0d", mist="#56524c",
+        faint="#7b766e", accent="#0b6c8f", line="#0d0d0d", line_op=0.17,
+        disc_op=0.04, sweep_op=0.13,
     ),
 }
 
+# Contact offsets from the scope centre, plus label anchor and label offset.
+# Chosen by hand so no label or dot touches the HUD, the rings' edge or copy.
+CONTACT_POS = {
+    "MANEVA":   (58, -78, "start", (14, -19)),
+    "MOODLE":   (122, 16, "start", (20, 4)),
+    "ATC-79":   (84, 102, "start", (20, 4)),
+    "ATLANTIC": (-52, 128, "end", (-20, 4)),
+    "VAULT":    (-118, -44, "end", (-20, 4)),
+}
 
-def P(F, r, a):
+
+def P(r, a):
     a = math.radians(a)
     return (round(F[0] + r * math.cos(a), 1), round(F[1] + r * math.sin(a), 1))
 
 
-def sector(F, r, a0, a1):
-    p0 = P(F, r, a0)
-    p1 = P(F, r, a1)
+def sector(r, a0, a1):
+    p0 = P(r, a0)
+    p1 = P(r, a1)
     lg = 1 if (a1 - a0) % 360 > 180 else 0
     return f"M{F[0]},{F[1]} L{p0[0]},{p0[1]} A{r},{r} 0 {lg} 1 {p1[0]},{p1[1]} Z"
 
 
-def topo(F, r, wob, da=8):
-    p = []
-    a = 0.0
-    while a < 360:
-        th = math.radians(a)
-        rr = r + wob(th, r)
-        p.append(f"{round(F[0] + rr * math.cos(th))},{round(F[1] + rr * math.sin(th))}")
-        a += da
-    return "M" + " L".join(p) + " Z"
-
-
-def place_contacts(labels, tracked):
-    """Auto-distribute contacts around the scope at varied bearings + radii."""
-    F = (982, 212)
-    R = 206
+def contacts(cfg):
     out = []
-    base = [305, 344, 18, 70, 110, 150, 200, 250]  # pleasant spread; cycles if more
-    for i, lab in enumerate(labels):
-        brg = base[i % len(base)] + (7 * (i // len(base)))
-        frac = 0.50 + 0.34 * ((i * 0.618) % 1)      # golden-ratio jitter on radius
-        x, y = P(F, R * frac, brg)
-        out.append((x, y, lab, lab == tracked))
-    return F, R, out
+    for lab in cfg["contacts"]:
+        dx, dy, anchor, (ox, oy) = CONTACT_POS[lab]
+        x, y = F[0] + dx, F[1] + dy
+        out.append((x, y, lab, lab == cfg["tracked"], anchor, ox, oy))
+    return out
+
+
+def fit_size(text, font, max_w, base=100):
+    """Largest size <= base whose rendered width fits max_w."""
+    _, w = text_paths(text, font, 100, 0, 0, "#000")
+    return min(base, max_w / w * 100)
 
 
 def build(theme, cfg):
     t = TH[theme]
     dark = theme == "dark"
-    S = []
     period = 7.0
-    F, R, contacts = place_contacts(cfg["contacts"], cfg["tracked"])
+    items = contacts(cfg)
     aria = html.escape(
         f"{cfg['name']} — {cfg['hud_label'].lower()} tracking: " + ", ".join(cfg["contacts"]),
         quote=True,
     )
+    S = []
     S.append(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
-        f'viewBox="0 0 {W} {H}" font-family="Inter,Arial,sans-serif" role="img" aria-label="{aria}">'
+        f'viewBox="0 0 {W} {H}" font-family="Anybody,Inter,Arial,sans-serif" role="img" aria-label="{aria}">'
     )
     S.append("<defs>")
     S.append(
-        f'<linearGradient id="bg" x1="0" y1="0" x2="0.3" y2="1">'
-        f'<stop offset="0" stop-color="{t["bg1"]}"/>'
-        f'<stop offset="0.55" stop-color="{t["bg0"]}"/>'
-        f'<stop offset="1" stop-color="{t["bg2"]}"/></linearGradient>'
+        f'<radialGradient id="tint" cx="0.5" cy="0.5" r="0.5">'
+        f'<stop offset="0" stop-color="{t["accent"]}" stop-opacity="{0.11 if dark else 0.08}"/>'
+        f'<stop offset="0.7" stop-color="{t["accent"]}" stop-opacity="{0.03 if dark else 0.02}"/>'
+        f'<stop offset="1" stop-color="{t["accent"]}" stop-opacity="0"/></radialGradient>'
     )
-    S.append(
-        f'<radialGradient id="sg" cx="0.5" cy="0.5" r="0.5">'
-        f'<stop offset="0" stop-color="{t["cobalt"]}" stop-opacity="{0.30 if dark else 0.12}"/>'
-        f'<stop offset="0.6" stop-color="{t["cobalt"]}" stop-opacity="{0.08 if dark else 0.04}"/>'
-        f'<stop offset="1" stop-color="{t["cobalt"]}" stop-opacity="0"/></radialGradient>'
-    )
-    S.append(
-        f'<radialGradient id="halo" cx="0.3" cy="0.55" r="0.5">'
-        f'<stop offset="0" stop-color="{t["cobalt"]}" stop-opacity="{0.16 if dark else 0.06}"/>'
-        f'<stop offset="1" stop-color="{t["cobalt"]}" stop-opacity="0"/></radialGradient>'
-    )
-    S.append(
-        f'<linearGradient id="lf" x1="0" y1="0" x2="1" y2="0">'
-        f'<stop offset="0" stop-color="{t["bg0"]}" stop-opacity="{0.97 if dark else 0.92}"/>'
-        f'<stop offset="0.4" stop-color="{t["bg0"]}" stop-opacity="{0.62 if dark else 0.5}"/>'
-        f'<stop offset="0.66" stop-color="{t["bg0"]}" stop-opacity="0"/></linearGradient>'
-    )
-    S.append(
-        f'<radialGradient id="cg" cx="0.5" cy="0.5" r="0.5">'
-        f'<stop offset="0" stop-color="{t["coral"]}" stop-opacity="0.7"/>'
-        f'<stop offset="1" stop-color="{t["coral"]}" stop-opacity="0"/></radialGradient>'
-    )
-    S.append(
-        f'<radialGradient id="bgl" cx="0.5" cy="0.5" r="0.5">'
-        f'<stop offset="0" stop-color="{t["radar"]}" stop-opacity="0.9"/>'
-        f'<stop offset="1" stop-color="{t["radar"]}" stop-opacity="0"/></radialGradient>'
-    )
-    S.append(
-        '<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" '
-        'numOctaves="2" stitchTiles="stitch" result="n"/>'
-        '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0"/></filter>'
-    )
+    for gid, col, op in (("blipInk", t["ink"], 0.38 if dark else 0.28), ("blipAcc", t["accent"], 0.55)):
+        S.append(
+            f'<radialGradient id="{gid}" cx="0.5" cy="0.5" r="0.5">'
+            f'<stop offset="0" stop-color="{col}" stop-opacity="{op}"/>'
+            f'<stop offset="0.45" stop-color="{col}" stop-opacity="{op * 0.45:.3f}"/>'
+            f'<stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>'
+        )
+    S.append(f'<clipPath id="frame"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="{RAD - 1}"/></clipPath>')
     S.append(f'<clipPath id="scope"><circle cx="{F[0]}" cy="{F[1]}" r="{R}"/></clipPath>')
-    S.append('<clipPath id="frame"><rect x="4" y="4" width="1272" height="432" rx="26"/></clipPath>')
-    S.append(
-        '<filter id="blurOrb" x="-60%" y="-60%" width="220%" height="220%">'
-        '<feGaussianBlur stdDeviation="58"/></filter>'
-    )
-    S.append(
-        '<filter id="blurScope" x="-60%" y="-60%" width="220%" height="220%">'
-        '<feGaussianBlur stdDeviation="36"/></filter>'
-    )
-    S.append(
-        f'<linearGradient id="glassBg" x1="0" y1="0" x2="0.65" y2="1">'
-        f'<stop offset="0" stop-color="{t["glass1"]}"/>'
-        f'<stop offset="0.55" stop-color="{t["glass2"]}"/>'
-        f'<stop offset="1" stop-color="{t["glass2"]}"/></linearGradient>'
-    )
-    S.append(
-        f'<linearGradient id="sheen" x1="0" y1="0" x2="0.5" y2="1">'
-        f'<stop offset="0" stop-color="#ffffff" stop-opacity="{t["sheen_op"]}"/>'
-        f'<stop offset="0.42" stop-color="#ffffff" stop-opacity="0"/></linearGradient>'
-    )
-    S.append(
-        f'<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">'
-        f'<stop offset="0" stop-color="#ffffff" stop-opacity="{t["rim_w"]}"/>'
-        f'<stop offset="0.45" stop-color="{t["bright"]}" stop-opacity="0.30"/>'
-        f'<stop offset="1" stop-color="#ffffff" stop-opacity="{0.08 if dark else 0.55}"/></linearGradient>'
-    )
     S.append("</defs>")
     S.append(
         "<style>"
-        "@keyframes typein{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}"
-        ".ty{animation:typein .5s cubic-bezier(.2,.7,.2,1) both}"
-        "@keyframes blink{0%,46%{opacity:1}54%,100%{opacity:0}}"
-        ".caret{opacity:0;animation:blink 1.1s steps(1,end) 1.5s infinite}"
-        "@keyframes ring{0%,100%{opacity:var(--o0)}50%{opacity:var(--o1)}}"
-        ".rr{animation:ring 6s ease-in-out infinite}"
-        "@keyframes blip{0%{opacity:0}3%{opacity:1}24%{opacity:.25}100%{opacity:.12}}"
-        "@keyframes ping{0%{opacity:0;transform:scale(.2)}5%{opacity:.9}55%{opacity:0;transform:scale(2.3)}100%{opacity:0}}"
-        ".ping{transform-origin:center;transform-box:fill-box}"
-        "@keyframes acq{0%{opacity:0;transform:scale(1.5)}4%{opacity:1;transform:scale(1)}16%{opacity:1}26%{opacity:0}100%{opacity:0}}"
-        ".acq{transform-origin:center;transform-box:fill-box}"
-        "@keyframes flare{0%{opacity:.5}4%{opacity:1}24%{opacity:1}40%{opacity:.5}100%{opacity:.5}}"
-        "@media(prefers-reduced-motion:reduce){*{animation:none!important}.ty{opacity:1}.acq{opacity:0}}"
+        "@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}"
+        ".ty{animation:rise .6s cubic-bezier(.16,1,.3,1) both}"
+        "@keyframes spin{to{transform:rotate(360deg)}}"
+        f".sweep{{transform-box:view-box;transform-origin:{F[0]}px {F[1]}px;animation:spin {period}s linear infinite}}"
+        ".lock{transform-box:fill-box;transform-origin:center;animation:spin 6s linear infinite}"
+        "@keyframes ping{0%{opacity:0;transform:scale(.3)}6%{opacity:.75}55%{opacity:0;transform:scale(2.2)}100%{opacity:0}}"
+        ".ping{transform-box:fill-box;transform-origin:center}"
+        "@keyframes blip{0%{opacity:0}4%{opacity:1}26%{opacity:.5}100%{opacity:.2}}"
+        "@keyframes acq{0%{opacity:0;transform:scale(1.5)}5%{opacity:1;transform:scale(1)}17%{opacity:1}27%{opacity:0}100%{opacity:0}}"
+        ".acq{transform-box:fill-box;transform-origin:center}"
+        "@media(prefers-reduced-motion:reduce){*{animation:none!important}.ty{opacity:1;transform:none}"
+        ".acq{opacity:0}.sweep{transform:rotate(-38deg)}.ping{opacity:.45}}"
         "</style>"
     )
-    # Outer canvas + frosted-glass slab with blurred blue orbs behind the content.
-    S.append(f'<rect width="{W}" height="{H}" fill="{t["outer"]}"/>')
+
+    # Rounded slab (transparent outside the corners) + clip so nothing spills.
     S.append('<g clip-path="url(#frame)">')
-    S.append(f'<rect x="4" y="4" width="{W - 8}" height="{H - 8}" fill="url(#glassBg)"/>')
-    S.append('<g filter="url(#blurOrb)">')
-    S.append(f'<circle cx="1076" cy="36" r="188" fill="{t["orb"]}" opacity="{t["orb_op"]}"/>')
-    S.append(f'<circle cx="110" cy="452" r="170" fill="{t["orb2"]}" opacity="{t["orb2_op"]}"/>')
-    S.append(f'<circle cx="720" cy="10" r="130" fill="{t["orb2"]}" opacity="{t["orb2_op"] * 0.6:.3f}"/>')
-    S.append("</g>")
-    S.append(f'<rect x="4" y="4" width="{W - 8}" height="{H - 8}" fill="url(#sheen)"/>')
-    S.append(f'<rect width="{W}" height="{H}" fill="url(#halo)"/>')
-    S.append(
-        f'<circle cx="{F[0]}" cy="{F[1]}" r="{R - 8}" fill="{t["cobalt"]}" '
-        f'opacity="{0.55 if dark else 0.22}" filter="url(#blurScope)"/>'
-    )
-    S.append(f'<circle cx="{F[0]}" cy="{F[1]}" r="{R}" fill="url(#sg)"/>')
-    S.append(f'<circle cx="{F[0]}" cy="{F[1]}" r="{R}" fill="#ffffff" fill-opacity="{0.025 if dark else 0.18}"/>')
+    S.append(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" fill="{t["bg"]}"/>')
+    # Editorial column divider between copy and radar.
+    S.append(f'<line x1="748" y1="44" x2="748" y2="{H - 44}" stroke="{t["ink"]}" stroke-width="1" opacity="0.10"/>')
+
+    # Scope disc (flat tint, no blur) and everything inside it clipped to the circle.
+    S.append(f'<circle cx="{F[0]}" cy="{F[1]}" r="{R}" fill="{t["ink"]}" opacity="{t["disc_op"]}"/>')
+    S.append(f'<circle cx="{F[0]}" cy="{F[1]}" r="{R}" fill="url(#tint)"/>')
     S.append('<g clip-path="url(#scope)">')
-
-    def wob(th, r):
-        f = 0.16 + 0.84 * min(r / 300, 1)
-        return f * (16 * math.sin(2 * th + 0.4) + 10 * math.sin(3 * th + 1.3) + 6 * math.sin(5 * th + 2.1))
-
-    for i in range(4):
+    for frac in (0.34, 0.56, 0.78):
         S.append(
-            f'<path d="{topo(F, 48 + i * 46, wob)}" fill="none" stroke="{t["line"]}" '
-            f'stroke-width="1" opacity="{0.10 if dark else 0.14}"/>'
-        )
-    for k, frac in enumerate((0.32, 0.55, 0.78, 1.0)):
-        rr = round(R * frac)
-        br = frac == 1.0
-        S.append(
-            f'<circle class="rr" style="--o0:{0.5 if br else 0.28};--o1:{0.8 if br else 0.5};'
-            f'animation-delay:{k * 0.6:.1f}s" cx="{F[0]}" cy="{F[1]}" r="{rr}" fill="none" '
-            f'stroke="{t["bright"] if br else t["line"]}" stroke-width="{1.6 if br else 1}"/>'
+            f'<circle cx="{F[0]}" cy="{F[1]}" r="{round(R * frac)}" fill="none" '
+            f'stroke="{t["ink"]}" stroke-width="1" opacity="0.20"/>'
         )
     for a in range(0, 360, 45):
-        p = P(F, R, a)
+        p = P(R, a)
         S.append(
-            f'<line x1="{F[0]}" y1="{F[1]}" x2="{p[0]}" y2="{p[1]}" stroke="{t["line"]}" '
-            f'stroke-width="1" opacity="0.16"/>'
+            f'<line x1="{F[0]}" y1="{F[1]}" x2="{p[0]}" y2="{p[1]}" stroke="{t["ink"]}" '
+            f'stroke-width="1" opacity="0.10"/>'
         )
     for a in range(0, 360, 15):
         big = a % 90 == 0
-        p1 = P(F, R - (12 if big else 6), a)
-        p2 = P(F, R, a)
+        p1 = P(R - (12 if big else 6), a)
+        p2 = P(R - 1, a)
         S.append(
-            f'<line x1="{p1[0]}" y1="{p1[1]}" x2="{p2[0]}" y2="{p2[1]}" stroke="{t["mist"]}" '
-            f'stroke-width="{1.4 if big else 1}" opacity="{0.6 if big else 0.32}"/>'
+            f'<line x1="{p1[0]}" y1="{p1[1]}" x2="{p2[0]}" y2="{p2[1]}" stroke="{t["ink"]}" '
+            f'stroke-width="{1.4 if big else 1}" opacity="{0.55 if big else 0.28}"/>'
         )
-    S.append("<g>")
-    NS = 10
-    for k in range(NS):
+    # Sweep: blue micro accent. Trails back from the leading edge (0 degrees).
+    S.append('<g class="sweep">')
+    for k in range(9):
         S.append(
-            f'<path d="{sector(F, R, -(k + 1) * 11, -k * 11)}" fill="{t["radar"]}" '
-            f'opacity="{(0.32 if dark else 0.17) * (1 - k / NS):.3f}"/>'
+            f'<path d="{sector(R, -(k + 1) * 10, -k * 10)}" fill="{t["accent"]}" '
+            f'opacity="{t["sweep_op"] * (1 - k / 9):.3f}"/>'
         )
-    lead = P(F, R, 0)
-    for swd, op in ((10, 0.06), (5, 0.14), (2, 0.85)):
-        S.append(
-            f'<line x1="{F[0]}" y1="{F[1]}" x2="{lead[0]}" y2="{lead[1]}" stroke="{t["radar"]}" '
-            f'stroke-width="{swd}" opacity="{op}"/>'
-        )
-    S.append(
-        f'<animateTransform attributeName="transform" type="rotate" from="0 {F[0]} {F[1]}" '
-        f'to="360 {F[0]} {F[1]}" dur="{period}s" repeatCount="indefinite"/></g>'
-    )
-    S.append(
-        f'<circle cx="{F[0]}" cy="{F[1]}" r="4" fill="{t["radar"]}"/>'
-        f'<circle cx="{F[0]}" cy="{F[1]}" r="9" fill="none" stroke="{t["radar"]}" stroke-width="1" opacity="0.5"/>'
-    )
-    for sx, sy, lab, active in contacts:
-        brg = (math.degrees(math.atan2(sy - F[1], sx - F[0]))) % 360
+    lead = P(R, 0)
+    S.append(f'<line x1="{F[0]}" y1="{F[1]}" x2="{lead[0]}" y2="{lead[1]}" stroke="{t["accent"]}" stroke-width="5" opacity="0.14"/>')
+    S.append(f'<line x1="{F[0]}" y1="{F[1]}" x2="{lead[0]}" y2="{lead[1]}" stroke="{t["accent"]}" stroke-width="1.5" opacity="0.9"/>')
+    S.append("</g>")
+    # Scope centre
+    S.append(f'<circle cx="{F[0]}" cy="{F[1]}" r="2.6" fill="{t["ink"]}"/>')
+    S.append(f'<circle cx="{F[0]}" cy="{F[1]}" r="7" fill="none" stroke="{t["ink"]}" stroke-width="1" opacity="0.4"/>')
+
+    for sx, sy, lab, active, anchor, ox, oy in items:
+        brg = math.degrees(math.atan2(sy - F[1], sx - F[0])) % 360
         delay = period * brg / 360
-        c = t["coral"] if active else t["radar"]
+        c = t["accent"] if active else t["ink"]
+        grad = "blipAcc" if active else "blipInk"
         S.append(
             f'<circle class="ping" style="animation:ping {period}s ease-out infinite;animation-delay:{delay:.2f}s" '
-            f'cx="{sx}" cy="{sy}" r="10" fill="none" stroke="{c}" stroke-width="1.5"/>'
+            f'cx="{sx}" cy="{sy}" r="9" fill="none" stroke="{c}" stroke-width="1.3" opacity="{0.9 if active else 0.55}"/>'
         )
         S.append(
-            f'<circle cx="{sx}" cy="{sy}" r="13" fill="url(#{"cg" if active else "bgl"})" '
+            f'<circle cx="{sx}" cy="{sy}" r="13" fill="url(#{grad})" '
             f'style="animation:blip {period}s linear infinite;animation-delay:{delay:.2f}s"/>'
         )
         S.append(
-            f'<path d="M{sx-9},{sy} h6 M{sx+3},{sy} h6 M{sx},{sy-9} v6 M{sx},{sy+3} v6" '
-            f'stroke="{c}" stroke-width="1.1" opacity="0.8"/><circle cx="{sx}" cy="{sy}" r="3" fill="{c}"/>'
+            f'<path d="M{sx-8},{sy} h5 M{sx+3},{sy} h5 M{sx},{sy-8} v5 M{sx},{sy+3} v5" '
+            f'stroke="{c}" stroke-width="1" opacity="0.75"/>'
         )
+        S.append(f'<circle cx="{sx}" cy="{sy}" r="{3 if active else 2.4}" fill="{c}"/>')
         brk = (
-            f"M{sx-15},{sy-15} h7 M{sx-15},{sy-15} v7 M{sx+15},{sy-15} h-7 M{sx+15},{sy-15} v7 "
-            f"M{sx-15},{sy+15} h7 M{sx-15},{sy+15} v-7 M{sx+15},{sy+15} h-7 M{sx+15},{sy+15} v-7"
+            f"M{sx-14},{sy-14} h6 M{sx-14},{sy-14} v6 M{sx+14},{sy-14} h-6 M{sx+14},{sy-14} v6 "
+            f"M{sx-14},{sy+14} h6 M{sx-14},{sy+14} v-6 M{sx+14},{sy+14} h-6 M{sx+14},{sy+14} v-6"
         )
         if active:
             S.append(
-                f'<g><path d="{brk}" stroke="{c}" stroke-width="1.6" fill="none"/>'
-                f'<animateTransform attributeName="transform" type="rotate" from="0 {sx} {sy}" '
-                f'to="360 {sx} {sy}" dur="6s" repeatCount="indefinite"/></g>'
+                f'<g class="lock"><path d="{brk}" stroke="{c}" stroke-width="1.5" fill="none"/></g>'
             )
         else:
             S.append(
                 f'<g class="acq" opacity="0" style="animation:acq {period}s ease-out infinite;'
-                f'animation-delay:{delay:.2f}s"><path d="{brk}" stroke="{c}" stroke-width="1.6" fill="none"/></g>'
+                f'animation-delay:{delay:.2f}s"><path d="{brk}" stroke="{c}" stroke-width="1.2" fill="none"/></g>'
             )
+
     S.append("</g>")
 
-    # Contact labels (auto-offset outward from the scope centre).
-    for sx, sy, lab, active in contacts:
-        brg = math.atan2(sy - F[1], sx - F[0])
-        lx = sx + math.cos(brg) * 26
-        ly = sy + math.sin(brg) * 26 + 4
-        anchor = "end" if math.cos(brg) < -0.2 else "start"
-        c = t["coral"] if active else t["faint"]
-        p, _ = text_paths(lab, MONO_B, 10, lx, ly, c, letterspace_px=1.4, anchor=anchor)
-        S.append(
-            p if active
-            else f'<g class="lab" style="animation:flare {period}s ease-out infinite;'
-                 f'animation-delay:{period * ((math.degrees(brg)) % 360) / 360:.2f}s">{p}</g>'
-        )
+    # Outer ring on top of the clipping group (full crisp circle).
     S.append(
-        f'<circle cx="{F[0]}" cy="{F[1]}" r="{R}" fill="none" stroke="{t["glow"]}" '
-        f'stroke-width="1.4" opacity="{0.55 if dark else 0.4}"/>'
+        f'<circle cx="{F[0]}" cy="{F[1]}" r="{R}" fill="none" stroke="{t["ink"]}" '
+        f'stroke-width="1.4" opacity="0.50"/>'
     )
-    bb = R + 16
-    for cx, cy, sxn, syn in [
-        (F[0] - bb, F[1] - bb, 1, 1),
-        (F[0] + bb, F[1] - bb, -1, 1),
-        (F[0] - bb, F[1] + bb, 1, -1),
-        (F[0] + bb, F[1] + bb, -1, -1),
-    ]:
-        S.append(
-            f'<path d="M{cx},{cy + syn * 16} V{cy} H{cx + sxn * 16}" stroke="{t["glow"]}" '
-            f'stroke-width="1.4" fill="none" opacity="0.4"/>'
+
+    # Contact labels on top and outside the scope clip, each on a small flat
+    # background pad so rings, ticks or pings never cross the lettering.
+    for sx, sy, lab, active, anchor, ox, oy in items:
+        c = t["accent"] if active else t["mist"]
+        lx, ly = sx + ox, sy + oy
+        p, lw = text_paths(
+            lab, MONO_B if active else MONO_R, 10, lx, ly, c,
+            letterspace_px=1.4, anchor=anchor,
         )
-    S.append(f'<rect width="{W}" height="{H}" fill="url(#lf)"/>')
-    S.append(f'<path d="M31,40 h18 M40,31 v18" stroke="{t["mist"]}" stroke-width="1.2" opacity="0.5"/>')
-    p, _ = text_paths(cfg["hud_label"], MONO_B, 13, W - 240, 35, t["radar"], letterspace_px=2.6)
+        bx = lx - lw - 4 if anchor == "end" else lx - 4
+        pad = (
+            f'<rect x="{bx:.1f}" y="{ly - 11:.1f}" width="{lw + 8:.1f}" height="15" rx="3" '
+            f'fill="{t["bg"]}" opacity="0.90"/>'
+        )
+        if active:
+            S.append(pad + p)
+        else:
+            brg = math.degrees(math.atan2(sy - F[1], sx - F[0])) % 360
+            S.append(
+                f'<g style="animation:blip {period}s linear infinite;animation-delay:{period * brg / 360:.2f}s">{pad}{p}</g>'
+            )
+
+    # HUD, top-right, on clean background.
+    rx = W - 48
+    p, _ = text_paths(cfg["hud_label"], MONO_B, 12.5, rx, 42, t["accent"], letterspace_px=2.6, anchor="end")
     S.append(p)
-    # Frosted pill behind the TRACKING readout
-    S.append(
-        f'<rect x="{W - 254}" y="56" width="188" height="27" rx="13.5" fill="#ffffff" '
-        f'fill-opacity="{0.07 if dark else 0.55}" stroke="#ffffff" '
-        f'stroke-opacity="{0.20 if dark else 0.9}" stroke-width="1"/>'
-    )
     if cfg["coords"]:
         p, _ = text_paths(
-            f"{cfg['coords']} · CONTACTS {len(contacts):02d}", MONO_R, 11.5, W - 40, 55,
-            t["faint"], letterspace_px=1.2, anchor="end",
+            f"{cfg['coords']} · CONTACTS {len(items):02d}", MONO_R, 11, rx, 60,
+            t["faint"], letterspace_px=1.1, anchor="end",
         )
         S.append(p)
     if cfg["tracked"]:
-        p, _ = text_paths("TRACKING", MONO_R, 11.5, W - 240, 73, t["faint"], letterspace_px=1.2)
-        S.append(p)
-        _, wt = text_paths("TRACKING ", MONO_R, 11.5, 0, 0, "#000", letterspace_px=1.2)
+        _, w_t = text_paths("TRACKING", MONO_R, 11, 0, 0, "#000", letterspace_px=1.2)
+        _, w_m = text_paths(cfg["tracked"], MONO_B, 11, 0, 0, "#000", letterspace_px=1.4)
+        pad, gap = 14, 8
+        pw = round(pad + w_t + gap + 8 + gap + w_m + pad)
+        px, py, ph = rx - pw, 72, 26
         S.append(
-            f'<path d="M{W-240 + wt + 2},68 l8,5 l-8,5" fill="none" stroke="{t["coral"]}" '
-            f'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="{ph / 2}" fill="{t["elev"]}" '
+            f'stroke="{t["line"]}" stroke-opacity="{t["line_op"]}" stroke-width="1"/>'
         )
-        p, _ = text_paths(cfg["tracked"], MONO_B, 11.5, W - 240 + wt + 16, 73, t["coral"], letterspace_px=1.4)
+        p, _ = text_paths("TRACKING", MONO_R, 11, px + pad, py + 17, t["faint"], letterspace_px=1.2)
+        S.append(p)
+        ax = px + pad + w_t + gap
+        ay = py + ph / 2
+        S.append(
+            f'<path d="M{ax + 0.5:.1f},{ay - 4} l4.5,4 l-4.5,4" fill="none" stroke="{t["accent"]}" '
+            f'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        )
+        p, _ = text_paths(cfg["tracked"], MONO_B, 11, ax + 8 + gap, py + 17, t["accent"], letterspace_px=1.4)
         S.append(p)
 
-    x0 = 76
-    p, _ = text_paths(cfg["eyebrow"], MONO_B, 15, x0, 150, t["glow"], letterspace_px=3.4)
-    S.append(p)
-    ws, wy = 84, 250
-    wm, wmw = text_paths(
-        cfg["name"], SANS_B, ws, x0, wy, t["ink"], letterspace_px=-3.2,
-        glyph_wrap=lambda i: f'class="ty" style="animation-delay:{0.45 + i * 0.055:.2f}s"',
+    # Copy block, left.
+    x0 = 64
+    p, _ = text_paths(cfg["eyebrow"], MONO_B, 13, x0, 132, t["accent"], letterspace_px=3.2)
+    S.append(f'<g class="ty" style="animation-delay:.05s">{p}</g>')
+    ns = fit_size(cfg["name"], DISP, 650, base=78)
+    p, nw = text_paths(
+        cfg["name"], DISP, round(ns, 1), x0, 238, t["ink"], letterspace_px=-1.0,
     )
-    S.append(wm)
-    S.append(
-        f'<rect class="caret" x="{x0 + wmw + 10:.1f}" y="{wy - ws * 0.72:.1f}" '
-        f'width="6" height="{ws * 0.78:.1f}" rx="1.5" fill="{t["coral"]}"/>'
-    )
+    S.append(f'<g class="ty" style="animation-delay:.13s">{p}</g>')
     for i, line in enumerate(cfg["tagline"]):
-        p, _ = text_paths(line, SANS_R, 20, x0, 302 + i * 27, t["mist"])
-        S.append(p)
-    S.append(f'<rect x="{x0}" y="364" width="22" height="2.4" fill="{t["coral"]}"/>')
-    p, _ = text_paths(cfg["meta"], MONO_B, 13.5, x0 + 36, 370, t["faint"], letterspace_px=2)
+        p, _ = text_paths(line, SANS_R, 19.5, x0, 288 + i * 26.5, t["mist"])
+        S.append(f'<g class="ty" style="animation-delay:{0.24 + i * 0.06:.2f}s">{p}</g>')
+    S.append(f'<g class="ty" style="animation-delay:.40s">')
+    S.append(f'<rect x="{x0}" y="357" width="20" height="2.4" fill="{t["accent"]}"/>')
+    p, _ = text_paths(cfg["meta"], MONO_B, 12.5, x0 + 30, 364, t["faint"], letterspace_px=1.9)
     S.append(p)
-    S.append(f'<rect width="{W}" height="{H}" filter="url(#grain)" opacity="{t["grain"]}"/>')
     S.append("</g>")
+
+    S.append("</g>")
+    # Hairline frame with the same rounded corners as the clip.
     S.append(
-        f'<rect x="4" y="4" width="{W - 8}" height="{H - 8}" rx="26" fill="none" '
-        f'stroke="url(#rim)" stroke-width="1.4"/>'
+        f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="{RAD - 1}" fill="none" '
+        f'stroke="{t["line"]}" stroke-opacity="{t["line_op"]}" stroke-width="1.5"/>'
     )
     S.append("</svg>")
     return "".join(S)

@@ -183,22 +183,17 @@ git status
 - [ ] El perfil se lee bien en móvil (solo cabecera, intro y primer proyecto en la primera pantalla).
 - [ ] `git status` limpio; workflow de render sin cambios pendientes.
 
-## 9. Rama `design/glass` — experimento glassmorphism (2026-12-27)
+## 9. Cohesión con el portfolio — blanco y negro + toques azules (2026-12-27)
 
-Rama de prueba, **no fusionada en `main`**. Propuesta:
+Sustituye al primer intento glass (rama `design/glass`, fusionada en `e7fe260` y luego superada). La identidad sale de los tokens reales de `jgm-portfolio.vercel.app`:
 
-- Paleta reducida a **blanco, negro/grises y azul** (`#0066cc`, `#2f8fff`, `#4da3ff`). Fuera ámbar, verde y coral.
-- **Hero**: panel de cristal redondeado con orbes azules desenfocados (`feGaussianBlur`), brillo diagonal, radar con halo azul difuminado, grilla blanca y píldora translúcida para `TRACKING › MANEVA`.
-- **Tarjetas**: orbe azul desenfocado dentro de la tarjeta, borde azul + hairline blanco interior, brillo superior, estados en azul.
-- **Contacto**: misma base de cristal, ondas blancas/azules, punto azul pulsante y botón azul.
-- Titular del radar: **`Javier Guisande`** con mayúsculas (esto ya está también en `main`, commit `1920eb1`).
-- Los SVG siguen siendo CSS + SMIL sin JS y respetan `prefers-reduced-motion`.
+- **Colores**: oscuro `#0d0d0d` / superficie `#161616` / tinta `#f2efe9` / gris `#a09b93` / línea `#ffffff` al 16 % / acento azul hielo `#7fd6ff`. Claro: papel `#f2efe9` / superficie `#e9e5dd` / tinta `#0d0d0d` / gris `#56524c` / línea `#0d0d0d` al 17 % / acento `#0b6c8f`.
+- **Tipografía**: Anybody (display, títulos y numerales), Inter (cuerpo) y JetBrains Mono (etiquetas). `scripts/prepare_fonts.py` instancia `Anybody-Bold.ttf` desde la variable OFL incluida en `assets/fonts/`.
+- **Superficies planas**: fuera desenfoques, orbes, grano y ondas. Todo son rectángulos redondeados (rx 18) con borde fino; fuera del redondeo el SVG es transparente, así las esquinas quedan limpias sobre cualquier fondo.
+- **Hero**: editorial a dos columnas. Izquierda: eyebrow azul, nombre en Anybody, tagline, meta. Derecha: radar monocromo (anillos y ticks en tinta), barrido y bloqueo activo en azul hielo, HUD arriba a la derecha con píldora `TRACKING › MANEVA` opaca. Cada contacto tiene posición y etiqueta fijadas a mano, con un pequeño fondo plano para que anillos o pings nunca crucen el texto. Sin cursor parpadeante.
+- **Tarjetas**: superficie `#161616`/`#e9e5dd`, punto azul pulsante, estado en tinta, tag en gris, título Anybody, descripción Inter, hairline, flecha azul + dominio y numeral grande de fondo (01–04) al estilo del portfolio.
+- **Contacto**: mismo lenguaje; titular en Anybody autoajustado con hueco fijo hasta la píldora, punto final azul, eyebrow azul con cuadradito, botón en tinta con texto del color del fondo (sin azul) y sociales debajo.
+- **Animaciones**: solo CSS, todas se detienen con `prefers-reduced-motion`.
+- **README**: la galería de contribuciones (svg nativo 753×241) pasa a `width="1280"` para ocupar exactamente lo mismo que el banner de contacto (ambos al 100 % de la columna).
 
-Cómo comparar:
-
-```bash
-git switch design/glass   # versión glass (abre preview/index.html)
-git switch main           # versión actual publicada
-```
-
-Si gusta: `git switch main && git merge design/glass && git push`. Si no: `git branch -D design/glass` (y borrar la rama remota si se subió).
+Para volver al diseño anterior al experimento: `git revert` del merge `e7fe260` y de este commit.

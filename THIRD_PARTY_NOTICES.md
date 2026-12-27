@@ -36,5 +36,6 @@ Both are distributed under the MIT License:
 
 ## Fonts
 
+- **Anybody** — SIL Open Font License 1.1. Copyright 2020 The Anybody Project Authors. See `assets/fonts/OFL-Anybody.txt`.
 - **Inter** — SIL Open Font License 1.1. Copyright (c) The Inter Project Authors. See `assets/fonts/OFL-Inter.txt`.
 - **JetBrains Mono** — SIL Open Font License 1.1. Copyright 2020 The JetBrains Mono Project Authors. See `assets/fonts/OFL-JetBrainsMono.txt`.
