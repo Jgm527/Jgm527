@@ -2,9 +2,10 @@
 """
 Javier Guisande — contact / let's-team-up banner as animated SVG (dark + light).
 
-Same visual language as the cards: near-black (or paper) background, Airbus blue,
-Inter + JetBrains Mono as vector paths, thin gradient-ish waves and one pulsing
-"open to work" dot. Inspired by the closing banner on HeyDavid's profile.
+Glass theme: white / black / blue only. Frosted slab, blurred blue orbs, thin
+flowing waves, pulsing blue "open to work" dot and a blue pill CTA.
+
+Inspired by the closing banner on HeyDavid's profile.
 
 Run:  python scripts/build_contact.py   ->  assets/contact-dark.svg + assets/contact-light.svg
 """
@@ -40,18 +41,22 @@ CONFIG = dict(
 
 THEMES = {
     "dark": dict(
-        bg0="#0b101c", bg1="#060608", bg2="#030406",
-        ink="#e8e8ed", mist="#a7aebe", faint="#677089",
-        accent="#0099ff", deep="#0066cc", line="#3d9bff",
-        pill0="#0066cc", pill1="#0099ff", pill_ink="#ffffff",
-        wave=0.30, glow=0.20, grain=0.05, dot="#36c28b",
+        outer="#030304", bg0="#1b202b", bg1="#0a0c11", bg2="#050608",
+        ink="#f5f7fa", mist="#b8bec9", faint="#7d8494",
+        accent="#4da3ff", deep="#0066cc", pill0="#0066cc", pill1="#2f8fff",
+        pill_ink="#ffffff", wave1="#ffffff", wave2="#4da3ff",
+        wave_op1=0.14, wave_op2=0.22, orb="#0066cc", orb2="#2f8fff",
+        orb_op=0.55, orb2_op=0.28, sheen_op=0.10, rim_w=0.55,
+        grain=0.03, dot="#4da3ff",
     ),
     "light": dict(
-        bg0="#fbfaf7", bg1="#f2efe9", bg2="#e7e3da",
-        ink="#0c0f15", mist="#48505f", faint="#7a8292",
-        accent="#0066cc", deep="#0059b3", line="#0066cc",
-        pill0="#0066cc", pill1="#0b7fd6", pill_ink="#ffffff",
-        wave=0.20, glow=0.09, grain=0.03, dot="#0f8a5f",
+        outer="#e3e6ec", bg0="#ffffff", bg1="#f4f6fa", bg2="#e8ecf3",
+        ink="#0a0c11", mist="#4b5260", faint="#7d8595",
+        accent="#0066cc", deep="#0059b3", pill0="#0066cc", pill1="#2f8fff",
+        pill_ink="#ffffff", wave1="#0066cc", wave2="#0066cc",
+        wave_op1=0.20, wave_op2=0.12, orb="#0099ff", orb2="#0066cc",
+        orb_op=0.22, orb2_op=0.10, sheen_op=0.45, rim_w=0.90,
+        grain=0.015, dot="#0066cc",
     ),
 }
 
@@ -77,33 +82,36 @@ def build(theme):
     )
     S.append("<defs>")
     S.append(
-        f'<linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">'
+        f'<linearGradient id="glassBg" x1="0" y1="0" x2="0.6" y2="1">'
         f'<stop offset="0" stop-color="{t["bg0"]}"/>'
-        f'<stop offset="0.6" stop-color="{t["bg1"]}"/>'
+        f'<stop offset="0.55" stop-color="{t["bg1"]}"/>'
         f'<stop offset="1" stop-color="{t["bg2"]}"/></linearGradient>'
     )
     S.append(
-        f'<radialGradient id="glow" cx="0.86" cy="0.45" r="0.5">'
-        f'<stop offset="0" stop-color="{t["deep"]}" stop-opacity="{t["glow"]}"/>'
-        f'<stop offset="1" stop-color="{t["deep"]}" stop-opacity="0"/></radialGradient>'
+        f'<linearGradient id="sheen" x1="0" y1="0" x2="0.5" y2="1">'
+        f'<stop offset="0" stop-color="#ffffff" stop-opacity="{t["sheen_op"]}"/>'
+        f'<stop offset="0.45" stop-color="#ffffff" stop-opacity="0"/></linearGradient>'
     )
     S.append(
-        f'<radialGradient id="glow2" cx="0.08" cy="0.9" r="0.45">'
-        f'<stop offset="0" stop-color="{t["deep"]}" stop-opacity="{t["glow"] * 0.55:.3f}"/>'
-        f'<stop offset="1" stop-color="{t["deep"]}" stop-opacity="0"/></radialGradient>'
+        f'<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0" stop-color="#ffffff" stop-opacity="{t["rim_w"]}"/>'
+        f'<stop offset="0.45" stop-color="{t["accent"]}" stop-opacity="0.35"/>'
+        f'<stop offset="1" stop-color="#ffffff" stop-opacity="{0.08 if theme == "dark" else 0.55}"/></linearGradient>'
     )
     S.append(
         f'<linearGradient id="pill" x1="0" y1="0" x2="1" y2="1">'
         f'<stop offset="0" stop-color="{t["pill0"]}"/><stop offset="1" stop-color="{t["pill1"]}"/></linearGradient>'
     )
     S.append(
+        '<filter id="blurOrb" x="-60%" y="-60%" width="220%" height="220%">'
+        '<feGaussianBlur stdDeviation="52"/></filter>'
+    )
+    S.append(
         '<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" octaves="2" '
         'stitchTiles="stitch" result="n"/>'
         '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0"/></filter>'
     )
-    S.append(
-        f'<clipPath id="round"><rect width="{W}" height="{H}" rx="24"/></clipPath>'
-    )
+    S.append('<clipPath id="round"><rect x="4" y="4" width="1272" height="240" rx="26"/></clipPath>')
     S.append("</defs>")
     S.append(
         "<style>"
@@ -117,26 +125,25 @@ def build(theme):
         "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
         "</style>"
     )
-    S.append(f'<g clip-path="url(#round)">')
-    S.append(f'<rect width="{W}" height="{H}" fill="url(#bg)"/>')
-    S.append(f'<rect width="{W}" height="{H}" fill="url(#glow)"/>')
-    S.append(f'<rect width="{W}" height="{H}" fill="url(#glow2)"/>')
+    S.append(f'<rect width="{W}" height="{H}" fill="{t["outer"]}"/>')
+    S.append('<g clip-path="url(#round)">')
+    S.append(f'<rect x="4" y="4" width="{W - 8}" height="{H - 8}" fill="url(#glassBg)"/>')
+    S.append('<g filter="url(#blurOrb)">')
+    S.append(f'<circle cx="1020" cy="20" r="180" fill="{t["orb"]}" opacity="{t["orb_op"]}"/>')
+    S.append(f'<circle cx="130" cy="260" r="150" fill="{t["orb2"]}" opacity="{t["orb2_op"]}"/>')
+    S.append(f'<circle cx="620" cy="-30" r="120" fill="{t["orb2"]}" opacity="{t["orb2_op"] * 0.6:.3f}"/>')
+    S.append("</g>")
+    S.append(f'<rect x="4" y="4" width="{W - 8}" height="{H - 8}" fill="url(#sheen)"/>')
 
-    # Thin flowing blue waves (portfolio signature).
-    S.append(f'<g class="w1" fill="none" stroke="{t["line"]}" stroke-width="1" opacity="{t["wave"]:.2f}">')
-    for i, (yy, amp, per, ph) in enumerate([(46, 14, 2.2, 0.4), (104, 20, 1.7, 1.8), (168, 16, 2.6, 0.9), (222, 12, 2.0, 2.6)]):
+    # Thin flowing waves
+    S.append(f'<g class="w1" fill="none" stroke="{t["wave1"]}" stroke-width="1" opacity="{t["wave_op1"]:.2f}">')
+    for yy, amp, per, ph in [(46, 14, 2.2, 0.4), (104, 20, 1.7, 1.8), (168, 16, 2.6, 0.9), (222, 12, 2.0, 2.6)]:
         S.append(f'<path d="{wave_path(yy, amp, per, ph)}"/>')
     S.append("</g>")
-    S.append(f'<g class="w2" fill="none" stroke="{t["deep"]}" stroke-width="1" opacity="{t["wave"]:.2f}">')
+    S.append(f'<g class="w2" fill="none" stroke="{t["wave2"]}" stroke-width="1" opacity="{t["wave_op2"]:.2f}">')
     for yy, amp, per, ph in [(72, 18, 1.9, 2.9), (136, 14, 2.4, 0.2), (202, 16, 1.8, 1.4)]:
         S.append(f'<path d="{wave_path(yy, amp, per, ph)}"/>')
     S.append("</g>")
-
-    # Border
-    S.append(
-        f'<rect x="1.5" y="1.5" width="{W - 3}" height="{H - 3}" rx="22.5" fill="none" '
-        f'stroke="{t["accent"]}" stroke-width="1.2" opacity="{0.42 if theme == "dark" else 0.38}"/>'
-    )
 
     left = 64
 
@@ -148,7 +155,6 @@ def build(theme):
     # Headline
     p, hw = text_paths(c["headline"], SANS_B, 58, left, 158, t["ink"], letterspace_px=-1.8)
     S.append(p)
-    # Blue full stop after the headline, like the portfolio's section titles.
     S.append(f'<circle cx="{left + hw + 13:.1f}" cy="151" r="5.5" fill="{t["accent"]}"/>')
 
     # Subline
@@ -164,7 +170,7 @@ def build(theme):
     S.append(f'<rect x="{px:.1f}" y="{py}" width="{pw:.1f}" height="{ph}" rx="{ph / 2}" fill="url(#pill)"/>')
     S.append(
         f'<rect x="{px:.1f}" y="{py}" width="{pw:.1f}" height="{ph}" rx="{ph / 2}" fill="none" '
-        f'stroke="#ffffff" stroke-width="1" opacity="0.18"/>'
+        f'stroke="#ffffff" stroke-width="1" opacity="0.30"/>'
     )
     p, _ = text_paths(c["cta"], MONO_B, 15, px + pad_l, py + 33.5, t["pill_ink"], letterspace_px=1.0)
     S.append(p)
@@ -183,6 +189,10 @@ def build(theme):
 
     S.append(f'<rect width="{W}" height="{H}" filter="url(#grain)" opacity="{t["grain"]}"/>')
     S.append("</g>")
+    S.append(
+        f'<rect x="4" y="4" width="{W - 8}" height="{H - 8}" rx="26" fill="none" '
+        f'stroke="url(#rim)" stroke-width="1.4"/>'
+    )
     S.append("</svg>")
     return "".join(S)
 
