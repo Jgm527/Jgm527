@@ -41,9 +41,9 @@ PROJECTS = [
     dict(
         slug="maneva", name="Maneva", tag="01 · AI AGENTS",
         desc="AI agents that run a hair salon",
-        domain="jgm-portfolio.vercel.app/work/maneva",
+        domain="github.com/Jgm527/Maneva",
         status="1ST PLACE · 2026", accent="#0099ff",
-        url="https://jgm-portfolio.vercel.app/work/maneva/",
+        url="https://github.com/Jgm527/Maneva",
     ),
     dict(
         slug="atc79", name="Terminal ATC-79", tag="02 · SIMULATOR",
@@ -55,16 +55,16 @@ PROJECTS = [
     dict(
         slug="atlantic", name="Atlantic Airlines", tag="03 · DATABASES",
         desc="PostgreSQL to MongoDB, every choice justified",
-        domain="jgm-portfolio.vercel.app/work/atlantic-airlines",
+        domain="github.com/Jgm527/atlantic-airlines",
         status="33,860 DOCUMENTS", accent="#5aa9ff",
-        url="https://jgm-portfolio.vercel.app/work/atlantic-airlines/",
+        url="https://github.com/Jgm527/atlantic-airlines",
     ),
     dict(
-        slug="impacthon", name="Impacthon Santiago", tag="04 · DATA VIZ",
-        desc="Protein chains in 3D for biologists",
-        domain="jgm-portfolio.vercel.app/work/impacthon-santiago",
-        status="2ND PLACE · 2026", accent="#ffb454",
-        url="https://jgm-portfolio.vercel.app/work/impacthon-santiago/",
+        slug="moodle", name="MoodleScraper", tag="04 · TOOLING",
+        desc="A Python scraper that downloads Moodle course files",
+        domain="github.com/Jgm527/MoodleScraper",
+        status="PYTHON · SCRAPER", accent="#ffb454",
+        url="https://github.com/Jgm527/MoodleScraper",
     ),
 ]
 

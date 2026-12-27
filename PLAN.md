@@ -35,7 +35,8 @@ Un README de perfil con efecto "wow", hecho a medida y coherente con el portfoli
 | Pieza | Archivo | Tamaño | Animación |
 | --- | --- | --- | --- |
 | Hero "approach radar" | `assets/hero-{dark,light}.svg` | 1280×440, ~87 KB | Barrido SMIL (7 s), blips y bloqueo por CSS, brillo, cursor parpadeante, grano |
-| Tarjetas de proyecto (4) | `assets/cards/card-{slug}-{dark,light}.svg` | 600×196, 35–49 KB | Barrido del glifo y latido del estado |
+| Tarjetas de proyecto (4) | `assets/cards/card-{slug}-{dark,light}.svg` | 600×196, 31–45 KB | Barrido del glifo y latido del estado |
+| Banner de contacto | `assets/contact-{dark,light}.svg` | 1280×248, ~72 KB | Ondas azules a la deriva, punto "open to work" que late, flecha del botón que avanza |
 | Galería de contribuciones | rama `output`: `ambient.svg`, `ambient-dark.svg` | 753 px ancho | 10 escenas cada 15 s, generado a diario por Action |
 | Texto, stack y contacto | `README.md` | — | Markdown + `<picture>` para claro/oscuro |
 
@@ -48,16 +49,21 @@ Reglas comunes: SVG referenciado con `<img>` (GitHub no permite JS ni CSS en el 
 - Frase: *building with ai, not ai building — web, automation and systems, from idea to interface.*
 - Meta: `MANEVA · 1ST INNOVATECH FP 2026 · OPEN TO WORK`
 - HUD: `APPROACH RADAR` · `42.24°N 8.72°W` (Vigo) · 5 contactos
-- Contactos: `MANEVA`, `IMPACTHON`, `ATC-79`, `ATLANTIC`, `VAULT` · bajo mira: `MANEVA`
+- Contactos: `MANEVA`, `MOODLE`, `ATC-79`, `ATLANTIC`, `VAULT` · bajo mira: `MANEVA`
 
 ### Proyectos en las tarjetas (`scripts/build_cards.py` → `PROJECTS`)
 
+Todas las tarjetas enlazan a un **repositorio público** (decisión del 2026-12-27).
+
 | # | Tarjeta | Enlace | Estado |
 | --- | --- | --- | --- |
-| 01 | Maneva — AI agents that run a hair salon | portfolio `/work/maneva/` | 1ST PLACE · 2026 |
+| 01 | Maneva — AI agents that run a hair salon | repo `Jgm527/Maneva` | 1ST PLACE · 2026 |
 | 02 | Terminal ATC-79 — A 1970s air-traffic terminal you run by typing | repo `Jgm527/Terminal-ATC-79` | JAVA · POSTGRESQL |
-| 03 | Atlantic Airlines — PostgreSQL to MongoDB, every choice justified | portfolio `/work/atlantic-airlines/` | 33,860 DOCUMENTS |
-| 04 | Impacthon Santiago — Protein chains in 3D for biologists | portfolio `/work/impacthon-santiago/` | 2ND PLACE · 2026 |
+| 03 | Atlantic Airlines — PostgreSQL to MongoDB, every choice justified | repo `Jgm527/atlantic-airlines` | 33,860 DOCUMENTS |
+| 04 | MoodleScraper — A Python scraper that downloads Moodle course files | repo `Jgm527/MoodleScraper` | PYTHON · SCRAPER |
+
+Impacthon Santiago no tiene repo público propio, así que su tarjeta se sustituyó por MoodleScraper.
+El 2.º puesto se mantiene en el texto del README (sección *Also* → Awards).
 
 ## 3. Estructura del repositorio
 
@@ -74,10 +80,12 @@ ghprofile/                       ← repo local; remoto será Jgm527/Jgm527
 ├─ assets/
 │  ├─ hero-dark.svg / hero-light.svg
 │  ├─ cards/card-{slug}-{dark,light}.svg
+│  ├─ contact-dark.svg / contact-light.svg
 │  └─ fonts/ (4 TTF + 2 OFL)
 ├─ scripts/
 │  ├─ build_hero.py              ← radar (adaptado de HeyDavid)
 │  ├─ build_cards.py             ← tarjetas (adaptado de HeyDavid)
+│  ├─ build_contact.py           ← banner final de contacto (propio)
 │  ├─ typeset.py                 ← texto → paths con fontTools
 │  ├─ prepare_fonts.py           ← genera los TTF estáticos (una vez)
 │  └─ requirements.txt           ← fonttools

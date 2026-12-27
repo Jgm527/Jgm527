@@ -5,7 +5,7 @@ This repository uses or adapts the following open-source work:
 ## animated-profile-radar
 
 - Source: https://github.com/HeyDavid/animated-profile-radar
-- Used for: `scripts/build_hero.py` and `scripts/build_cards.py`, adapted from `radar.py`, `typeset.py` and `extras/cards.py`.
+- Used for: `scripts/build_hero.py` and `scripts/build_cards.py`, adapted from `radar.py`, `typeset.py` and `extras/cards.py`. `scripts/build_contact.py` is an original banner inspired by the closing banner on the author's profile.
 - License: MIT — Copyright (c) 2026 David Russell
 
 ## contribution-gallery

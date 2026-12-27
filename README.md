@@ -19,7 +19,7 @@ I came into software through systems and IT support, and I like understanding ho
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://jgm-portfolio.vercel.app/work/maneva/">
+      <a href="https://github.com/Jgm527/Maneva">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="assets/cards/card-maneva-dark.svg" />
           <source media="(prefers-color-scheme: light)" srcset="assets/cards/card-maneva-light.svg" />
@@ -39,7 +39,7 @@ I came into software through systems and IT support, and I like understanding ho
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://jgm-portfolio.vercel.app/work/atlantic-airlines/">
+      <a href="https://github.com/Jgm527/atlantic-airlines">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="assets/cards/card-atlantic-dark.svg" />
           <source media="(prefers-color-scheme: light)" srcset="assets/cards/card-atlantic-light.svg" />
@@ -48,11 +48,11 @@ I came into software through systems and IT support, and I like understanding ho
       </a>
     </td>
     <td width="50%" valign="top">
-      <a href="https://jgm-portfolio.vercel.app/work/impacthon-santiago/">
+      <a href="https://github.com/Jgm527/MoodleScraper">
         <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="assets/cards/card-impacthon-dark.svg" />
-          <source media="(prefers-color-scheme: light)" srcset="assets/cards/card-impacthon-light.svg" />
-          <img alt="Impacthon Santiago — protein chains in 3D for biologists · 2nd place 2026" src="assets/cards/card-impacthon-dark.svg" width="100%" />
+          <source media="(prefers-color-scheme: dark)" srcset="assets/cards/card-moodle-dark.svg" />
+          <source media="(prefers-color-scheme: light)" srcset="assets/cards/card-moodle-light.svg" />
+          <img alt="MoodleScraper — a Python scraper that downloads Moodle course files" src="assets/cards/card-moodle-dark.svg" width="100%" />
         </picture>
       </a>
     </td>
@@ -68,6 +68,7 @@ I came into software through systems and IT support, and I like understanding ho
 
 ## Also
 
+- **Awards** — 1st place InnovaTech FP 2026 · 2nd place Impacthon Santiago 2026 (protein chains in 3D).
 - **Talk** — *External memory for AI*: the context runs out, the disk doesn't. Why an AI agent needs a hard drive.
 - **Workshop** — *Build your own vault*: build an agent that answers from your own notes.
 - **Away from the keyboard** — aviation, photography, rock. Terminal ATC-79 started as an excuse to build an air-traffic simulator.
@@ -80,6 +81,18 @@ I came into software through systems and IT support, and I like understanding ho
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Jgm527/Jgm527/output/ambient.svg" />
     <img alt="Animated gallery playing across my GitHub contribution graph" src="https://raw.githubusercontent.com/Jgm527/Jgm527/output/ambient-dark.svg" width="753" />
   </picture>
+</div>
+
+<br/>
+
+<div align="center">
+  <a href="https://jgm-portfolio.vercel.app/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/contact-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="assets/contact-light.svg" />
+      <img alt="Big on ideas? Let's team up. Web, AI and automation — open to projects and opportunities worldwide. jgm-portfolio.vercel.app" src="assets/contact-dark.svg" width="100%" />
+    </picture>
+  </a>
 </div>
 
 <br/>
