@@ -48,18 +48,23 @@ CONFIG = dict(
 W, H = 1280, 440
 
 # Airbus blue / near-black palette (see identidad-visual-personal in the Brain).
+# Glass theme: black / white / blue only (blue is the sole accent).
 TH = {
     "dark": dict(
-        bg0="#060608", bg1="#0b101c", bg2="#030406", ink="#e8e8ed",
-        mist="#a7aebe", faint="#677089", cobalt="#0066cc", glow="#3d9bff",
-        line="#15365e", bright="#0099ff", coral="#ffb454", radar="#29b6ff",
-        grain=0.05,
+        bg0="#050607", bg1="#0b0e14", bg2="#030304", ink="#f5f7fa",
+        mist="#b8bec9", faint="#7d8494", cobalt="#0066cc", glow="#9cc9ff",
+        line="#ffffff", bright="#4da3ff", coral="#f2f7ff", radar="#4da3ff",
+        grain=0.03, outer="#030304", glass1="#1b202b", glass2="#0a0c11",
+        orb="#0066cc", orb2="#2f8fff", orb_op=0.60, orb2_op=0.30,
+        sheen_op=0.10, rim_w=0.60,
     ),
     "light": dict(
-        bg0="#f2efe9", bg1="#fbfaf7", bg2="#e7e3da", ink="#0c0f15",
-        mist="#48505f", faint="#7a8292", cobalt="#0066cc", glow="#0059b3",
-        line="#9bb8d8", bright="#0066cc", coral="#c2410c", radar="#0077b6",
-        grain=0.03,
+        bg0="#f7f8fa", bg1="#ffffff", bg2="#eceef2", ink="#0a0c11",
+        mist="#4b5260", faint="#7d8595", cobalt="#0066cc", glow="#0066cc",
+        line="#12345c", bright="#0066cc", coral="#0b3b75", radar="#3b9dff",
+        grain=0.015, outer="#e3e6ec", glass1="#ffffff", glass2="#eef1f6",
+        orb="#0099ff", orb2="#0066cc", orb_op=0.24, orb2_op=0.12,
+        sheen_op=0.45, rim_w=0.95,
     ),
 }
 
@@ -155,6 +160,32 @@ def build(theme, cfg):
         '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0"/></filter>'
     )
     S.append(f'<clipPath id="scope"><circle cx="{F[0]}" cy="{F[1]}" r="{R}"/></clipPath>')
+    S.append('<clipPath id="frame"><rect x="4" y="4" width="1272" height="432" rx="26"/></clipPath>')
+    S.append(
+        '<filter id="blurOrb" x="-60%" y="-60%" width="220%" height="220%">'
+        '<feGaussianBlur stdDeviation="58"/></filter>'
+    )
+    S.append(
+        '<filter id="blurScope" x="-60%" y="-60%" width="220%" height="220%">'
+        '<feGaussianBlur stdDeviation="36"/></filter>'
+    )
+    S.append(
+        f'<linearGradient id="glassBg" x1="0" y1="0" x2="0.65" y2="1">'
+        f'<stop offset="0" stop-color="{t["glass1"]}"/>'
+        f'<stop offset="0.55" stop-color="{t["glass2"]}"/>'
+        f'<stop offset="1" stop-color="{t["glass2"]}"/></linearGradient>'
+    )
+    S.append(
+        f'<linearGradient id="sheen" x1="0" y1="0" x2="0.5" y2="1">'
+        f'<stop offset="0" stop-color="#ffffff" stop-opacity="{t["sheen_op"]}"/>'
+        f'<stop offset="0.42" stop-color="#ffffff" stop-opacity="0"/></linearGradient>'
+    )
+    S.append(
+        f'<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0" stop-color="#ffffff" stop-opacity="{t["rim_w"]}"/>'
+        f'<stop offset="0.45" stop-color="{t["bright"]}" stop-opacity="0.30"/>'
+        f'<stop offset="1" stop-color="#ffffff" stop-opacity="{0.08 if dark else 0.55}"/></linearGradient>'
+    )
     S.append("</defs>")
     S.append(
         "<style>"
@@ -173,8 +204,23 @@ def build(theme, cfg):
         "@media(prefers-reduced-motion:reduce){*{animation:none!important}.ty{opacity:1}.acq{opacity:0}}"
         "</style>"
     )
-    S.append(f'<rect width="{W}" height="{H}" fill="url(#bg)"/><rect width="{W}" height="{H}" fill="url(#halo)"/>')
+    # Outer canvas + frosted-glass slab with blurred blue orbs behind the content.
+    S.append(f'<rect width="{W}" height="{H}" fill="{t["outer"]}"/>')
+    S.append('<g clip-path="url(#frame)">')
+    S.append(f'<rect x="4" y="4" width="{W - 8}" height="{H - 8}" fill="url(#glassBg)"/>')
+    S.append('<g filter="url(#blurOrb)">')
+    S.append(f'<circle cx="1076" cy="36" r="188" fill="{t["orb"]}" opacity="{t["orb_op"]}"/>')
+    S.append(f'<circle cx="110" cy="452" r="170" fill="{t["orb2"]}" opacity="{t["orb2_op"]}"/>')
+    S.append(f'<circle cx="720" cy="10" r="130" fill="{t["orb2"]}" opacity="{t["orb2_op"] * 0.6:.3f}"/>')
+    S.append("</g>")
+    S.append(f'<rect x="4" y="4" width="{W - 8}" height="{H - 8}" fill="url(#sheen)"/>')
+    S.append(f'<rect width="{W}" height="{H}" fill="url(#halo)"/>')
+    S.append(
+        f'<circle cx="{F[0]}" cy="{F[1]}" r="{R - 8}" fill="{t["cobalt"]}" '
+        f'opacity="{0.55 if dark else 0.22}" filter="url(#blurScope)"/>'
+    )
     S.append(f'<circle cx="{F[0]}" cy="{F[1]}" r="{R}" fill="url(#sg)"/>')
+    S.append(f'<circle cx="{F[0]}" cy="{F[1]}" r="{R}" fill="#ffffff" fill-opacity="{0.025 if dark else 0.18}"/>')
     S.append('<g clip-path="url(#scope)">')
 
     def wob(th, r):
@@ -294,6 +340,12 @@ def build(theme, cfg):
     S.append(f'<path d="M31,40 h18 M40,31 v18" stroke="{t["mist"]}" stroke-width="1.2" opacity="0.5"/>')
     p, _ = text_paths(cfg["hud_label"], MONO_B, 13, W - 240, 35, t["radar"], letterspace_px=2.6)
     S.append(p)
+    # Frosted pill behind the TRACKING readout
+    S.append(
+        f'<rect x="{W - 254}" y="56" width="188" height="27" rx="13.5" fill="#ffffff" '
+        f'fill-opacity="{0.07 if dark else 0.55}" stroke="#ffffff" '
+        f'stroke-opacity="{0.20 if dark else 0.9}" stroke-width="1"/>'
+    )
     if cfg["coords"]:
         p, _ = text_paths(
             f"{cfg['coords']} · CONTACTS {len(contacts):02d}", MONO_R, 11.5, W - 40, 55,
@@ -330,7 +382,13 @@ def build(theme, cfg):
     S.append(f'<rect x="{x0}" y="364" width="22" height="2.4" fill="{t["coral"]}"/>')
     p, _ = text_paths(cfg["meta"], MONO_B, 13.5, x0 + 36, 370, t["faint"], letterspace_px=2)
     S.append(p)
-    S.append(f'<rect width="{W}" height="{H}" filter="url(#grain)" opacity="{t["grain"]}"/></svg>')
+    S.append(f'<rect width="{W}" height="{H}" filter="url(#grain)" opacity="{t["grain"]}"/>')
+    S.append("</g>")
+    S.append(
+        f'<rect x="4" y="4" width="{W - 8}" height="{H - 8}" rx="26" fill="none" '
+        f'stroke="url(#rim)" stroke-width="1.4"/>'
+    )
+    S.append("</svg>")
     return "".join(S)
 
 

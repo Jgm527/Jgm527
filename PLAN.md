@@ -182,3 +182,23 @@ git status
 - [ ] No hay enlaces ni imágenes rotas; los pins apuntan a los mejores repos.
 - [ ] El perfil se lee bien en móvil (solo cabecera, intro y primer proyecto en la primera pantalla).
 - [ ] `git status` limpio; workflow de render sin cambios pendientes.
+
+## 9. Rama `design/glass` — experimento glassmorphism (2026-12-27)
+
+Rama de prueba, **no fusionada en `main`**. Propuesta:
+
+- Paleta reducida a **blanco, negro/grises y azul** (`#0066cc`, `#2f8fff`, `#4da3ff`). Fuera ámbar, verde y coral.
+- **Hero**: panel de cristal redondeado con orbes azules desenfocados (`feGaussianBlur`), brillo diagonal, radar con halo azul difuminado, grilla blanca y píldora translúcida para `TRACKING › MANEVA`.
+- **Tarjetas**: orbe azul desenfocado dentro de la tarjeta, borde azul + hairline blanco interior, brillo superior, estados en azul.
+- **Contacto**: misma base de cristal, ondas blancas/azules, punto azul pulsante y botón azul.
+- Titular del radar: **`Javier Guisande`** con mayúsculas (esto ya está también en `main`, commit `1920eb1`).
+- Los SVG siguen siendo CSS + SMIL sin JS y respetan `prefers-reduced-motion`.
+
+Cómo comparar:
+
+```bash
+git switch design/glass   # versión glass (abre preview/index.html)
+git switch main           # versión actual publicada
+```
+
+Si gusta: `git switch main && git merge design/glass && git push`. Si no: `git branch -D design/glass` (y borrar la rama remota si se subió).
