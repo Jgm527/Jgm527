@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Preview — perfil de Javier</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("../assets/fonts/Inter-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Inter"; src: url("../assets/fonts/Inter-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/JetBrainsMono-Regular.ttf"); font-weight: 400; }
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", Arial, sans-serif; transition: background .2s, color .2s; }
+  body[data-theme="dark"]  { background: #060608; color: #e8e8ed; }
+  body[data-theme="light"] { background: #f2efe9; color: #0c0f15; }
+  .bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+         padding: 10px 20px; backdrop-filter: blur(8px); border-bottom: 1px solid rgba(128,140,170,.25); }
+  body[data-theme="dark"] .bar  { background: rgba(6,6,8,.82); }
+  body[data-theme="light"] .bar { background: rgba(242,239,233,.88); }
+  .bar strong { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+  .bar button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+                border: 1px solid rgba(128,140,170,.4); background: transparent; color: inherit; }
+  .bar button[aria-pressed="true"] { background: #0066cc; border-color: #0066cc; color: #fff; }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+  .hero { border-radius: 10px; overflow: hidden; border: 1px solid rgba(128,140,170,.22); }
+  .hero img { display: block; width: 100%; height: auto; }
+  .intro { margin: 26px 2px 8px; font-size: 16px; line-height: 1.6; max-width: 760px; }
+  h2 { font-size: 20px; margin-top: 36px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .note { margin-top: 14px; padding: 14px 16px; border-radius: 10px; border: 1px dashed rgba(128,140,170,.45);
+          font-size: 13px; line-height: 1.5; opacity: .8; }
+  .note code { font-family: "JetBrains Mono", monospace; font-size: 12px; }
+  ul { line-height: 1.8; padding-left: 20px; }
+  .links { margin-top: 28px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .links a { color: #0099ff; text-decoration: none; font-size: 14px; }
+  .links a:hover { text-decoration: underline; }
+  footer { margin-top: 36px; font-size: 12px; opacity: .6; line-height: 1.6; }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-theme="dark">
+<div class="bar">
+  <strong>Preview local · github.com/Jgm527</strong>
+  <span>
+    <button id="dark" aria-pressed="true">Oscuro</button>
+    <button id="light" aria-pressed="false">Claro</button>
+  </span>
+</div>
+<main>
+  <div class="hero">
+    <img id="hero" src="../assets/hero-dark.svg" alt="Hero del perfil" />
+  </div>
+
+  <p class="intro">I'm <strong>Javier</strong>, a developer in Vigo, Spain. I build across web, AI and automation — from the database schema to the interface.</p>
+
+  <h2>Selected work</h2>
+  <div class="grid">
+    <a href="#"><img class="theme-img" data-light="../assets/cards/card-maneva-light.svg" data-dark="../assets/cards/card-maneva-dark.svg" src="../assets/cards/card-maneva-dark.svg" alt="Maneva" /></a>
+    <a href="#"><img class="theme-img" data-light="../assets/cards/card-atc79-light.svg" data-dark="../assets/cards/card-atc79-dark.svg" src="../assets/cards/card-atc79-dark.svg" alt="Terminal ATC-79" /></a>
+    <a href="#"><img class="theme-img" data-light="../assets/cards/card-atlantic-light.svg" data-dark="../assets/cards/card-atlantic-dark.svg" src="../assets/cards/card-atlantic-dark.svg" alt="Atlantic Airlines" /></a>
+    <a href="#"><img class="theme-img" data-light="../assets/cards/card-impacthon-light.svg" data-dark="../assets/cards/card-impacthon-dark.svg" src="../assets/cards/card-impacthon-dark.svg" alt="Impacthon Santiago" /></a>
+  </div>
+
+  <h2>What I work with</h2>
+  <ul>
+    <li><strong>Web &amp; mobile</strong> — Astro, Next.js, React Native, TypeScript, Vue, PHP</li>
+    <li><strong>Data</strong> — PostgreSQL, MongoDB, MySQL, Supabase</li>
+    <li><strong>AI &amp; automation</strong> — LLM agents, n8n, Whisper, custom pipelines</li>
+    <li><strong>Systems</strong> — Java, Python, Linux, networking, IT support</li>
+  </ul>
+
+  <h2>Activity</h2>
+  <div class="note">
+    La galería de contribuciones (<code>ambient.svg</code> / <code>ambient-dark.svg</code>) la genera el workflow
+    <code>.github/workflows/gallery.yml</code> en la rama <code>output</code> cuando subes el repo a GitHub.
+    No se puede previsualizar aquí todavía.
+  </div>
+
+  <div class="links">
+    <a href="https://jgm-portfolio.vercel.app/">Portfolio</a>
+    <a href="https://www.linkedin.com/in/javier-guisande-moreira-b82371335/">LinkedIn</a>
+    <a href="mailto:javierguisandemoreira@gmail.com">Email</a>
+  </div>
+
+  <footer>
+    Los SVG reales están en <code>assets/</code>. Esta página solo cambia la variante clara/oscura como hace GitHub.<br/>
+    Radar adaptado de @HeyDavid · galería de @42si.
+  </footer>
+</main>
+<script>
+  const body = document.body;
+  const hero = document.getElementById("hero");
+  const imgs = document.querySelectorAll(".theme-img");
+  function swap(img, next) {
+    if (!img.getAttribute("src").endsWith(next)) img.src = next;
+  }
+  function setTheme(theme) {
+    body.dataset.theme = theme;
+    swap(hero, `../assets/hero-${theme}.svg`);
+    imgs.forEach((img) => swap(img, img.dataset[theme]));
+    document.getElementById("dark").setAttribute("aria-pressed", theme === "dark");
+    document.getElementById("light").setAttribute("aria-pressed", theme === "light");
+  }
+  document.getElementById("dark").addEventListener("click", () => setTheme("dark"));
+  document.getElementById("light").addEventListener("click", () => setTheme("light"));
+  setTheme(new URLSearchParams(location.search).get("theme") === "light" ? "light" : "dark");
+</script>
+</body>
+</html>
