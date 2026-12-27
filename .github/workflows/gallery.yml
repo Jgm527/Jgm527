@@ -16,13 +16,33 @@ jobs:
   gallery:
     runs-on: ubuntu-latest
     steps:
-      - name: Render ambient gallery from contributions
-        uses: 42si/contribution-gallery@v1
+      # The upstream README documents 42si/contribution-gallery@v1, but the repo
+      # publishes no v1 tag and no built dist/. So we check out a pinned commit
+      # and run its CLI directly.
+      - name: Check out contribution-gallery at a pinned commit
+        uses: actions/checkout@v4
         with:
-          github_user_name: ${{ github.repository_owner }}
-          outputs: |
-            dist/ambient.svg?mode=ambient
-            dist/ambient-dark.svg?palette=dark&mode=ambient
+          repository: 42si/contribution-gallery
+          ref: 1c98ac1b8161ff9d6a3171ae4049674d1fca107f
+          path: .cg
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install contribution-gallery dependencies
+        working-directory: .cg
+        run: npm ci --no-audit --no-fund
+
+      - name: Render ambient gallery (light + dark)
+        working-directory: .cg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npx tsx src/cli.ts --user "${{ github.repository_owner }}" --mode ambient \
+            --output "$GITHUB_WORKSPACE/dist/ambient.svg" --token "$GITHUB_TOKEN"
+          npx tsx src/cli.ts --user "${{ github.repository_owner }}" --mode ambient --dark \
+            --output "$GITHUB_WORKSPACE/dist/ambient-dark.svg" --token "$GITHUB_TOKEN"
 
       - name: Publish SVGs to the output branch
         uses: crazy-max/ghaction-github-pages@v4
