@@ -1,6 +1,6 @@
 # Plan — Perfil de GitHub de Javier (`Jgm527/Jgm527`)
 
-Estado: **fase 0 completada, fase 1 en curso** · Fecha: 2026-12-27
+Estado: **publicado (fases 0–2 completadas)** · Fecha: 2026-12-27 · Último commit de publicación: `83c8d0c`
 
 ## 1. Objetivo
 
@@ -105,18 +105,17 @@ ghprofile/                       ← repo local; remoto será Jgm527/Jgm527
 - [ ] Re-ejecutar `scripts/build_hero.py` y `scripts/build_cards.py`.
 - [ ] Primer commit local.
 
-### Fase 2 — Publicar en GitHub (cuando el usuario lo pida)
+### Fase 2 — Publicar en GitHub (completada el 2026-12-27)
 
-1. Crear el repo **público** `Jgm527/Jgm527` vacío (sin README, sin licencia, sin .gitignore).
-2. `git remote add origin https://github.com/Jgm527/Jgm527.git`
-3. `git push -u origin main`
-4. Settings → Actions → General → Workflow permissions → **Read and write permissions**.
-5. Actions → **Contribution gallery** → *Run workflow* (la primera vez a mano). Crea/actualiza la rama `output` con `ambient.svg` y `ambient-dark.svg`.
-6. Comprobar `https://github.com/Jgm527` en tema oscuro y claro, y en móvil. Verificar que no hay imágenes rotas.
-7. Regenerar el perfil con `render.yml` (opcional) y confirmar que el Action no entra en bucle.
-8. Ajustes de perfil: bio ("Developer · web, AI & automation · Vigo"), enlace al portfolio y **pins**:
-   Maneva, Terminal-ATC-79, Atlantic Airlines (si es público), MoodleScrapper, Jgm-portfolio, Impacthon (si existe repo público).
-9. (No se hace push ni cambio en GitHub sin que el usuario lo pida.)
+- [x] Repo `Jgm527/Jgm527` (público) ya existía con un README inicial; se hizo `git fetch origin` y rebase conservando nuestro README.
+- [x] Remoto `origin` añadido y `main` subido (`83c8d0c`).
+- [x] Workflow permissions en **Read and write** vía API (`default_workflow_permissions: write`).
+- [x] `Render SVG assets` ejecutado con éxito en el primer push (sin cambios pendientes).
+- [x] **Incidencia resuelta**: `42si/contribution-gallery@v1` no existe (el repo no tiene tags ni `dist/`). `gallery.yml` ahora hace checkout del commit `1c98ac1b8161ff9d6a3171ae4049674d1fca107f`, instala dependencias y ejecuta su CLI `--mode ambient` en claro y oscuro.
+- [x] `Contribution gallery` ejecutado a mano: run `52151954428`, **success**. Rama `output` creada con `ambient.svg` (332.711 B) y `ambient-dark.svg` (332.664 B).
+- [x] Verificado en `https://github.com/Jgm527` (captura headless): hero, intro, 4 tarjetas, stack/Also y galería cargan; todas las URLs raw responden 200.
+- [ ] Ajustes de perfil pendientes (no pedidos aún): bio ("Developer · web, AI & automation · Vigo"), enlace al portfolio y **pins** recomendados: Maneva, Terminal-ATC-79, Atlantic Airlines (si es público), MoodleScrapper, Jgm-portfolio, Impacthon (si existe repo público).
+- [ ] Revisar en móvil y en tema claro real desde el navegador.
 
 ### Fase 3 — Extras opcionales (decidir después de publicar)
 
@@ -141,7 +140,7 @@ ghprofile/                       ← repo local; remoto será Jgm527/Jgm527
 
 | Riesgo | Mitigación |
 | --- | --- |
-| El Action `42si/contribution-gallery@v1` cambia o falla | Está fijado a `v1`; si falla, se ejecuta el código del repo o se copia el SVG a `assets/` y se apunta el README ahí. |
+| El Action `42si/contribution-gallery@v1` no existe (verificado) o el CLI cambia | `gallery.yml` no usa el Action: hace checkout del commit `1c98ac1b8161ff9d6a3171ae4049674d1fca107f` y ejecuta su CLI. Si el repo upstream desaparece, se puede copiar el código o los SVG generados a `assets/` y apuntar el README ahí. |
 | La rama `output` no existe antes de la primera ejecución | Ejecutar el workflow manualmente antes de compartir el perfil. |
 | Falta permiso de escritura en Actions | Activar *Read and write* en Settings → Actions → General. |
 | El repo no se llama igual que el usuario | Debe ser exactamente `Jgm527/Jgm527`; si no, GitHub no muestra el README en el perfil. |
