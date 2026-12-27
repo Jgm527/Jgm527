@@ -29,7 +29,7 @@ MONO_B = str(FONTS / "JetBrainsMono-Bold.ttf")
 
 # ─────────────────────────── CONFIG ───────────────────────────
 CONFIG = dict(
-    name="javier guisande",
+    name="Javier Guisande",
     eyebrow="DEVELOPER   ·   VIGO, SPAIN",
     tagline=[
         "building with ai, not ai building —",
